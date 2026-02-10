@@ -60,8 +60,8 @@ def decode_message(row):
 # Connect to SQLite database
 conn = sqlite3.connect("/Users/jess/Library/Messages/chat.db")
 cursor = conn.cursor() 
-chat_messages_df = pd.read_sql_query("SELECT ROWID, guid, attributedBody, date, date_read, date_delivered, is_from_me, is_read, handle_id FROM message WHERE handle_id IN (SELECT ROWID FROM handle WHERE uncanonicalized_id=3137018635) ORDER BY date;", conn)
-
+# chat_messages_df = pd.read_sql_query("SELECT ROWID, guid, attributedBody, date, date_read, date_delivered, is_from_me, is_read, handle_id FROM message WHERE handle_id IN (SELECT ROWID FROM handle WHERE uncanonicalized_id=3137018635) ORDER BY date;", conn)
+chat_messages_df = pd.read_sql_query("SELECT  guid, attributedBody, date_read, date_delivered, is_from_me, is_read, handle_id , date, datetime(date / 1000000000,'unixepoch','31 years'), text FROM message T1 INNER JOIN chat_message_join T2 ON T2.chat_id IN (653, 696) AND T1.ROWID=T2.message_id ORDER BY T1.date;", conn)
 
 # print(chat_messages_df.apply(decode_message, axis=1))
 chat_messages_df['attributedBody'] = chat_messages_df.apply(decode_message, axis=1)
