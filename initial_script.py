@@ -1,6 +1,6 @@
 import pandas as pd
 import json
-import datetime
+import datetime as datetime
 
 # good for understanding
 
@@ -33,6 +33,9 @@ with open('messages_decoded.json') as json_data:
     last_time = 0
     
     count_num = 0
+    date_string = '2001-01-01'
+    mod_date = datetime.datetime.strptime(date_string, '%Y-%m-%d')
+    unix_timestamp = int(mod_date.timestamp())*1000000000
 
     # counts just in general the message flow over the course of time
     for r in df.itertuples(index=False):
@@ -41,30 +44,38 @@ with open('messages_decoded.json') as json_data:
             count_num += 1
         if r[4] != last_sender:
             date = int(r[7])
+
+            new_date = int((r[7]+unix_timestamp)/1000000000)
+
+            dt_object = datetime.datetime.utcfromtimestamp(new_date)
+            formatted_time = dt_object.strftime('%Y-%m-%d')
+
+            difference =  new_date - last_time
+
             # calculate first from last message
-            diff = last_time - date
             point = {
-                'difference': diff, 
+                'difference': difference, 
                 'from': last_sender,
+                'day': formatted_time, 
                 'date': r[7],
-                'date_human': r[8]
+                'date_human': r[8].split(' ')[0]
             }
             time.append(point)
 
              # this is for calculating how many messages back and forth in the beginning
              # maybe we can also calculate word count
-            point = {
+            p = {
                 'count': count_num, 
                 'from': last_sender,
                 'date': r[7],
                 'date_human': r[8]
             }
-            count.append(point)
+            count.append(p)
             count_num = 1
 
             # reset to the new section
             last_sender = r[4]
-            last_time = date
+            last_time = new_date
 
         # # this is for calculating how many messages back and forth in the beginning
         # # maybe we can also calculate word count
@@ -93,29 +104,15 @@ with open('messages_decoded.json') as json_data:
         )
 
         # this gathers the individual data points sent back and forth for mapping
-        point = {
+        point_text = {
             'date': r[7],
             'date_unix': r[8],
             'attributedBody': r[1]
         }
         if r[4] == 0:
-            his.append(point)
+            his.append(point_text)
         else:
-            mine.append(point)
-    
-    # for the last use cases
-    # last_row = df.iloc[-1]
-    
-    # date = int(last_row[7])
-    # # calculate first from last message
-    # diff = last_time - date
-    # point = {
-    #     'difference': diff, 
-    #     'from': last_sender,
-    #     'date': last_row[7],
-    #     'date_human': last_row[8]
-    # }
-    # time.append(point)
+            mine.append(point_text)
 
 
 
@@ -131,11 +128,11 @@ with open('messages_decoded.json') as json_data:
 #     json.dump(word_amt, f)
 
 
-# with open("data/time_between_texts.json", "w") as f:
-#     json.dump(time, f)
+with open("data/time_between_texts.json", "w") as f:
+    json.dump(time, f)
 
-with open("data/num_of_replies.json", "w") as f:
-    json.dump(count, f)
+# with open("data/num_of_replies.json", "w") as f:
+#     json.dump(count, f)
 
 
 # with open("data/my_text_dates.json", "w") as f:
